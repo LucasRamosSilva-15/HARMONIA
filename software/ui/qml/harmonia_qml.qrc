@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/harmonia/qml">
+        <file>Main.qml</file>
+        <file>PerformanceView.qml</file>
+        <file>InstrumentsView.qml</file>
+        <file>MixerView.qml</file>
+        <file>DiagnosticsView.qml</file>
+    </qresource>
+</RCC>

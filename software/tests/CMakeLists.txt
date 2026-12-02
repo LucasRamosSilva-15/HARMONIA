@@ -34,3 +34,24 @@ if(HARMONIA_ENABLE_SANITIZERS)
 endif()
 
 catch_discover_tests(harmonia_core_tests)
+
+if(UNIX)
+    find_package(Qt6 REQUIRED COMPONENTS Test Quick QuickControls2)
+    set(CMAKE_AUTOMOC ON)
+    add_executable(harmonia_ui_tests
+        test_ui_controller.cpp
+    )
+    target_link_libraries(harmonia_ui_tests
+        PRIVATE
+            harmonia::ui_core
+            Qt6::Test
+            Qt6::Quick
+            Qt6::QuickControls2
+    )
+    harmonia_set_warnings(harmonia_ui_tests)
+    if(HARMONIA_ENABLE_SANITIZERS)
+        harmonia_enable_sanitizers(harmonia_ui_tests)
+    endif()
+    add_test(NAME harmonia_ui_tests COMMAND harmonia_ui_tests)
+    set_tests_properties(harmonia_ui_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()

@@ -23,6 +23,7 @@ if(HARMONIA_BUILD_HOST)
     if(UNIX)
         add_subdirectory(software/audio)
         add_subdirectory(software/tools)
+        add_subdirectory(software/ui)
     endif()
 
     if(HARMONIA_BUILD_TESTS)

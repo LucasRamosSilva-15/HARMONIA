@@ -2,6 +2,7 @@
 
 #include <fluidsynth.h>
 
+#include <algorithm>
 #include <cmath>
 #include <pthread.h>
 #include <sched.h>
@@ -99,6 +100,7 @@ void FluidSynthEngine::shutdown() noexcept {
         delete_fluid_settings(settings_);
         settings_ = nullptr;
     }
+    sfont_id_ = -1;
     sched_fifo_active_ = false;
 }
 
@@ -106,7 +108,40 @@ bool FluidSynthEngine::load_soundfont(const char* path) noexcept {
     if (synth_ == nullptr || path == nullptr) {
         return false;
     }
-    return fluid_synth_sfload(synth_, path, 1) != FLUID_FAILED;
+    const int id = fluid_synth_sfload(synth_, path, 1);
+    if (id == FLUID_FAILED) {
+        return false;
+    }
+    sfont_id_ = id;
+    return true;
+}
+
+std::vector<PresetInfo> FluidSynthEngine::enumerate_presets() const {
+    std::vector<PresetInfo> presets;
+    if (synth_ == nullptr || sfont_id_ < 0) {
+        return presets;
+    }
+
+    fluid_sfont_t* sfont = fluid_synth_get_sfont_by_id(synth_, sfont_id_);
+    if (sfont == nullptr) {
+        return presets;
+    }
+
+    fluid_sfont_iteration_start(sfont);
+    while (fluid_preset_t* preset = fluid_sfont_iteration_next(sfont)) {
+        const char* raw_name = fluid_preset_get_name(preset);
+        presets.push_back(PresetInfo{
+            fluid_preset_get_banknum(preset),
+            fluid_preset_get_num(preset),
+            raw_name != nullptr ? std::string(raw_name) : std::string("Preset")
+        });
+    }
+
+    std::sort(presets.begin(), presets.end(), [](const PresetInfo& a, const PresetInfo& b) {
+        if (a.bank != b.bank) return a.bank < b.bank;
+        return a.program < b.program;
+    });
+    return presets;
 }
 
 bool FluidSynthEngine::process_command(const harmonia::core::AudioCommand& cmd) noexcept {
@@ -135,6 +170,25 @@ bool FluidSynthEngine::process_command(const harmonia::core::AudioCommand& cmd) 
         case harmonia::core::AudioCommandType::AllNotesOff:
             rc = fluid_synth_all_notes_off(synth_, ch);
             break;
+        case harmonia::core::AudioCommandType::BankSelect:
+            rc = fluid_synth_bank_select(synth_, ch, d1);
+            break;
+        case harmonia::core::AudioCommandType::MasterVolume: {
+            const float gain = (static_cast<float>(d2) / 127.0f) * 1.5f;
+            fluid_synth_set_gain(synth_, gain);
+            rc = FLUID_OK;
+            break;
+        }
+        case harmonia::core::AudioCommandType::SetReverbLevel: {
+            const double level = static_cast<double>(d2) / 127.0;
+            rc = fluid_synth_set_reverb_group_level(synth_, -1, level);
+            break;
+        }
+        case harmonia::core::AudioCommandType::SetChorusLevel: {
+            const double level = (static_cast<double>(d2) / 127.0) * 2.0;
+            rc = fluid_synth_set_chorus_group_level(synth_, -1, level);
+            break;
+        }
         default:
             return false;
     }
@@ -154,6 +208,17 @@ std::size_t FluidSynthEngine::drain_queue(AudioCommandQueue& queue, std::size_t 
         ++count;
     }
     return count;
+}
+
+std::size_t FluidSynthEngine::drain_dual_queues(
+    AudioCommandQueue& hw_queue,
+    AudioCommandQueue& ui_queue,
+    std::size_t max_hw,
+    std::size_t max_ui
+) noexcept {
+    const std::size_t hw_count = drain_queue(hw_queue, max_hw);
+    const std::size_t ui_count = drain_queue(ui_queue, max_ui);
+    return hw_count + ui_count;
 }
 
 AudioRenderStats FluidSynthEngine::render_block(
@@ -204,6 +269,13 @@ double FluidSynthEngine::cpu_load() const noexcept {
         return 0.0;
     }
     return fluid_synth_get_cpu_load(synth_);
+}
+
+int FluidSynthEngine::active_voices() const noexcept {
+    if (synth_ == nullptr) {
+        return 0;
+    }
+    return fluid_synth_get_active_voice_count(synth_);
 }
 
 bool FluidSynthEngine::try_enable_sched_fifo(int priority) noexcept {

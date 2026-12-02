@@ -4,6 +4,7 @@ find_package(Threads REQUIRED)
 
 add_library(harmonia_audio STATIC
     src/fluidsynth_engine.cpp
+    src/synth_session.cpp
 )
 
 add_library(harmonia::audio ALIAS harmonia_audio)

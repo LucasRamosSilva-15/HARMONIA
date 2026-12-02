@@ -56,5 +56,5 @@ ctest --test-dir build-san --output-on-failure
 
 ## Status Atual
 
-- **Etapa atual:** Etapa 08 — Motor de Áudio Polifônico (FluidSynth 2.6.1) e Roteamento Lock-Free (ADR-004 e ADR-005) (Concluída: 51/51 testes C++ no host e com ASan/UBSan incluindo síntese headless e loopback PTY ponta a ponta, `harmonia_synth_host` compilado e firmware RP2350 íntegro).
-- **Próxima etapa:** Etapa 09 — Interface Gráfica Touchscreen em Qt 6 Quick / QML sobre EGLFS (aguardando autorização).
+- **Etapa atual:** Etapa 09 — Interface Gráfica Embarcada Qt 6 Quick / QML (EGLFS) e Roteamento Dual-SPSC (ADR-004 e ADR-005) (Concluída: **MVP de software completo**, 53/53 testes aprovados no host e com ASan/UBSan incluindo `Qt6::Test` em modo `offscreen` com 0 warnings QML e teste concorrente Dual-SPSC; firmware RP2350 íntegro).
+- **Próxima etapa:** Validação física em bancada (Raspberry Pi Pico 2 + matriz 1N4148 + Raspberry Pi 5 + DAC I²S + Touchscreen EGLFS).

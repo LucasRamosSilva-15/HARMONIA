@@ -232,3 +232,57 @@ TEST_CASE("End-to-end PTY loopback feeds LinkFrameDecoder -> SpscRingBuffer -> F
     REQUIRE(peak > 0.001f);
 }
 #endif
+
+TEST_CASE("Dual-SPSC concurrent producers (hw_queue + ui_queue) drain without loss", "[audio][dual_spsc]") {
+    const std::string sf2 = find_system_soundfont();
+    REQUIRE_FALSE(sf2.empty());
+
+    AudioEngineConfig cfg{};
+    cfg.driver = AudioDriverMode::Headless;
+    cfg.sample_rate = 48000.0;
+    cfg.period_size = 128;
+    cfg.polyphony = 64;
+    cfg.soundfont_path = sf2;
+
+    FluidSynthEngine engine;
+    REQUIRE(engine.init(cfg));
+
+    AudioCommandQueue hw_queue;
+    AudioCommandQueue ui_queue;
+
+    constexpr int kCountPerProducer = 300;
+    std::thread hw_prod([&]() {
+        for (int i = 0; i < kCountPerProducer; ++i) {
+            const std::uint8_t note = static_cast<std::uint8_t>(60 + ((i / 2) % 12));
+            const AudioCommand cmd = (i % 2 == 0)
+                ? AudioCommand{AudioCommandType::NoteOn, 0, note, 90}
+                : AudioCommand{AudioCommandType::NoteOff, 0, note, 0};
+            while (!hw_queue.push(cmd)) {
+                std::this_thread::yield();
+            }
+        }
+    });
+
+    std::thread ui_prod([&]() {
+        for (int i = 0; i < kCountPerProducer; ++i) {
+            const AudioCommand cmd{AudioCommandType::ControlChange, 0, 7, static_cast<std::uint8_t>(i % 128)};
+            while (!ui_queue.push(cmd)) {
+                std::this_thread::yield();
+            }
+        }
+    });
+
+    std::array<float, 64> l{}, r{};
+    std::size_t drained_total = 0;
+    while (drained_total < static_cast<std::size_t>(kCountPerProducer * 2)) {
+        drained_total += engine.drain_dual_queues(hw_queue, ui_queue, 32, 32);
+        (void)engine.render_block(l.data(), r.data(), 64);
+        std::this_thread::yield();
+    }
+
+    hw_prod.join();
+    ui_prod.join();
+
+    REQUIRE(drained_total == static_cast<std::size_t>(kCountPerProducer * 2));
+    REQUIRE(engine.commands_processed() == static_cast<std::uint64_t>(kCountPerProducer * 2));
+}

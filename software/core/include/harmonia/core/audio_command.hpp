@@ -13,7 +13,11 @@ enum class AudioCommandType : std::uint8_t {
     NoteOff = 2,
     ControlChange = 3,
     ProgramChange = 4,
-    AllNotesOff = 5
+    AllNotesOff = 5,
+    BankSelect = 6,
+    MasterVolume = 7,
+    SetReverbLevel = 8,
+    SetChorusLevel = 9
 };
 
 /// Comando estatico e trivialmente copiavel para a thread de audio (ADR-004).
