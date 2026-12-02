@@ -3,7 +3,9 @@
 
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickItem>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QSignalSpy>
 #include <QtTest/QtTest>
 
@@ -95,6 +97,34 @@ private slots:
         QVERIFY(!engine.rootObjects().isEmpty());
 
         QObject* root = engine.rootObjects().constFirst();
+        auto* win = qobject_cast<QQuickWindow*>(root);
+        QVERIFY(win != nullptr);
+        win->setWidth(800);
+        win->setHeight(480);
+        QTest::qWait(80);
+
+        // Verifica matematicamente que nenhum componente de PerformanceView ultrapassa 800x480
+        auto* top_row = root->findChild<QQuickItem*>(QStringLiteral("perfTopRow"));
+        auto* kb_panel = root->findChild<QQuickItem*>(QStringLiteral("perfKeyboardPanel"));
+        auto* kb_keys = root->findChild<QQuickItem*>(QStringLiteral("perfKeyboardKeysArea"));
+        QVERIFY(top_row != nullptr);
+        QVERIFY(kb_panel != nullptr);
+        QVERIFY(kb_keys != nullptr);
+
+        const QPointF top_pos = top_row->mapToScene(QPointF(0, 0));
+        const QPointF kb_pos = kb_panel->mapToScene(QPointF(0, 0));
+        const QPointF keys_pos = kb_keys->mapToScene(QPointF(0, 0));
+
+        QVERIFY(top_pos.y() + top_row->height() <= 480.0);
+        QVERIFY(kb_pos.y() + kb_panel->height() <= 480.0);
+        QVERIFY(keys_pos.y() + kb_keys->height() <= 480.0);
+        QVERIFY2(kb_keys->height() >= 150.0, qPrintable(QStringLiteral("Altura do teclado insuficiente: %1").arg(kb_keys->height())));
+
+        // Captura screenshot real em 800x480 para validacao visual
+        const QImage img = win->grabWindow();
+        QVERIFY(!img.isNull());
+        QVERIFY(img.save(QStringLiteral("/tmp/harmonia_perf_800x480.png")));
+
         for (int idx = 0; idx < 4; ++idx) {
             QVERIFY(root->setProperty("navIndex", idx));
             QCOMPARE(root->property("navIndex").toInt(), idx);

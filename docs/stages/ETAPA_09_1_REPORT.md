@@ -30,3 +30,8 @@
 ## 4. Limitações Conhecidas
 - A simulação em nuvem do Wokwi executa mais lenta que o tempo real em *wall-clock* (~10–15×), o que aumenta a latência percebida no uso interativo em comparação ao hardware físico RP2350 ↔ RPi 5.
 - Os 2 frames iniciais de ADC emitidos logo no boot do RP2350 podem ocorrer antes da conclusão do handshake TCP RFC2217 (`link_seq_gaps=2` observado no smoke test), sem impacto nos frames subsequentes (`crc_err=0`).
+
+## 5. Revisão Etapa 09.2 — Correção de Layout Responsivo (`PerformanceView.qml` @ 800×480)
+- **Problema corrigido:** Em `800×480`, o bloco superior de `PerformanceView.qml` não tinha `Layout.maximumHeight` e os textos sem `elide` comprimiam o teclado virtual na borda inferior.
+- **Solução aplicada (`software/ui/qml/PerformanceView.qml`):** Bloco superior limitado a `142 px` (`maximumHeight: 152`), painel do teclado com `Layout.minimumHeight: 185` e `Layout.fillHeight: true`, adicionando teclas pretas (`#14181F`) e brancas (`#E6EBF2`) com estado pressionado em ciano/âmbar.
+- **Validação (`test_ui_controller.cpp` + `QQuickWindow::grabWindow()`):** `53/53` testes aprovados no CTest (`0` warnings QML), coordenadas verificadas (`y + height <= 480.0`, `kb_keys->height() >= 150.0`) e captura `/tmp/harmonia_perf_800x480.png` inspecionada visualmente sem cortes.
