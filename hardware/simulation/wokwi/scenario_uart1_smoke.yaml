@@ -1,0 +1,25 @@
+name: 'HARMONIA RP2350 UART1 Binary Bridge Smoke'
+version: 1
+author: 'HARMONIA Project'
+steps:
+  - delay: 100ms
+  - set-control: { part-id: k1, name: pressed, value: 1 }
+  - delay: 40ms
+  - set-control: { part-id: k1, name: pressed, value: 0 }
+  - delay: 40ms
+  - set-control: { part-id: k1, name: pressed, value: 1 }
+  - delay: 2ms
+  - set-control: { part-id: k2, name: pressed, value: 1 }
+  - delay: 2ms
+  - set-control: { part-id: k3, name: pressed, value: 1 }
+  - delay: 45ms
+  - set-control: { part-id: k1, name: pressed, value: 0 }
+  - delay: 2ms
+  - set-control: { part-id: k2, name: pressed, value: 0 }
+  - delay: 2ms
+  - set-control: { part-id: k3, name: pressed, value: 0 }
+  - delay: 45ms
+  - set-control: { part-id: pot1, name: position, value: 1.0 }
+  - delay: 450ms
+  - set-control: { part-id: pot2, name: position, value: 1.0 }
+  - delay: 1400ms

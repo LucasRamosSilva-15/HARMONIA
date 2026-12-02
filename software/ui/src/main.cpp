@@ -8,8 +8,10 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QSurfaceFormat>
+#include <QTimer>
 #include <QWindow>
 
+#include <cstdio>
 #include <filesystem>
 #include <string>
 
@@ -59,6 +61,7 @@ int main(int argc, char* argv[]) {
     QCommandLineOption per_opt(QStringLiteral("period"), QStringLiteral("Tamanho do periodo (64 ou 128)"), QStringLiteral("frames"), QStringLiteral("128"));
     QCommandLineOption w_opt(QStringLiteral("width"), QStringLiteral("Largura inicial"), QStringLiteral("px"), QStringLiteral("800"));
     QCommandLineOption h_opt(QStringLiteral("height"), QStringLiteral("Altura inicial"), QStringLiteral("px"), QStringLiteral("480"));
+    QCommandLineOption smoke_opt(QStringLiteral("smoke-ms"), QStringLiteral("Encerra apos N ms imprimindo telemetria"), QStringLiteral("ms"), QStringLiteral("0"));
 
     parser.addOption(sf2_opt);
     parser.addOption(dev_opt);
@@ -66,6 +69,7 @@ int main(int argc, char* argv[]) {
     parser.addOption(per_opt);
     parser.addOption(w_opt);
     parser.addOption(h_opt);
+    parser.addOption(smoke_opt);
     parser.process(app);
 
     harmonia::audio::AudioEngineConfig cfg{};
@@ -98,6 +102,22 @@ int main(int argc, char* argv[]) {
     if (auto* win = qobject_cast<QWindow*>(engine.rootObjects().constFirst())) {
         win->setWidth(parser.value(w_opt).toInt());
         win->setHeight(parser.value(h_opt).toInt());
+    }
+
+    const int smoke_ms = parser.value(smoke_opt).toInt();
+    if (smoke_ms > 0) {
+        QTimer::singleShot(smoke_ms, &app, [&]() {
+            controller.refreshTelemetry();
+            std::printf("[UI_SMOKE] link_connected=%d link_frames_ok=%u link_crc_err=%u link_seq_gaps=%u hw_drops=%llu ui_drops=%llu\n",
+                        controller.linkConnected() ? 1 : 0,
+                        static_cast<unsigned>(controller.linkFramesOk()),
+                        static_cast<unsigned>(controller.linkCrcErrors()),
+                        static_cast<unsigned>(controller.linkSeqGaps()),
+                        static_cast<unsigned long long>(controller.hwQueueDrops()),
+                        static_cast<unsigned long long>(controller.uiQueueDrops()));
+            std::fflush(stdout);
+            app.quit();
+        });
     }
 
     const int rc = app.exec();

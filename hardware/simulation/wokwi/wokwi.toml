@@ -2,6 +2,7 @@
 version = 1
 firmware = "../../../firmware/rp2350/build/harmonia_diag.uf2"
 elf = "../../../firmware/rp2350/build/harmonia_diag.elf"
+rfc2217ServerPort = 4000
 
 [[chip]]
 name = "diode_1n4148"

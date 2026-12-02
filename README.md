@@ -54,7 +54,19 @@ cmake --build build-san -j
 ctest --test-dir build-san --output-on-failure
 ```
 
+## Simulação Integrada no Fedora (Wokwi RP2350 UART1 ↔ PTY ↔ harmonia_ui)
+
+Requer `wokwi-cli` (token em `~/.config/harmonia/wokwi.env`), `socat` e `python3-pyserial`:
+
+```bash
+# Modo interativo com audio PipeWire e interface Qt 6:
+./scripts/run_integrated_sim.sh
+
+# Teste automatizado headless (smoke test UART1 -> PTY -> harmonia_ui):
+./scripts/run_integrated_sim.sh --headless-smoke
+```
+
 ## Status Atual
 
-- **Etapa atual:** Etapa 09 — Interface Gráfica Embarcada Qt 6 Quick / QML (EGLFS) e Roteamento Dual-SPSC (ADR-004 e ADR-005) (Concluída: **MVP de software completo**, 53/53 testes aprovados no host e com ASan/UBSan incluindo `Qt6::Test` em modo `offscreen` com 0 warnings QML e teste concorrente Dual-SPSC; firmware RP2350 íntegro).
+- **Etapa atual:** Etapa 09.1 — Ponte de Simulação Integrada no Fedora (`UART1` Wokwi ↔ `socat`/PTY ↔ `harmonia_ui`) (Concluída: `--headless-smoke` aprovado com `link_frames_ok=6`, `link_crc_err=0`, `53/53` CTest e regressões Wokwi `UART0` aprovadas).
 - **Próxima etapa:** Validação física em bancada (Raspberry Pi Pico 2 + matriz 1N4148 + Raspberry Pi 5 + DAC I²S + Touchscreen EGLFS).
