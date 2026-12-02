@@ -17,11 +17,13 @@ add_executable(harmonia_core_tests
     test_ump.cpp
     test_usb_midi_bridge.cpp
     test_link_protocol.cpp
+    test_audio_engine.cpp
 )
 
 target_link_libraries(harmonia_core_tests
     PRIVATE
         harmonia::core
+        harmonia::audio
         Catch2::Catch2WithMain
 )
 

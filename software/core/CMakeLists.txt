@@ -4,6 +4,7 @@ add_library(harmonia_core STATIC
     src/ump.cpp
     src/usb_midi_bridge.cpp
     src/link_protocol.cpp
+    src/audio_command.cpp
 )
 
 add_library(harmonia::core ALIAS harmonia_core)

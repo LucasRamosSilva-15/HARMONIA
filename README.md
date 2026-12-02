@@ -56,5 +56,5 @@ ctest --test-dir build-san --output-on-failure
 
 ## Status Atual
 
-- **Etapa atual:** Etapa 07 — Protocolo de Enlace Interno (UART1 `921.600` bps + COBS + CRC-16 + `SpscRingBuffer`, ADR-003) (Concluída: 48/48 testes C++ no host e com ASan/UBSan incluindo loopback POSIX PTY, firmware `pico2` compilado com `hardware_uart` e regressões Wokwi aprovadas).
-- **Próxima etapa:** Etapa 08 — Motor de Áudio FluidSynth e Thread-Safety Lock-Free (aguardando autorização).
+- **Etapa atual:** Etapa 08 — Motor de Áudio Polifônico (FluidSynth 2.6.1) e Roteamento Lock-Free (ADR-004 e ADR-005) (Concluída: 51/51 testes C++ no host e com ASan/UBSan incluindo síntese headless e loopback PTY ponta a ponta, `harmonia_synth_host` compilado e firmware RP2350 íntegro).
+- **Próxima etapa:** Etapa 09 — Interface Gráfica Touchscreen em Qt 6 Quick / QML sobre EGLFS (aguardando autorização).
